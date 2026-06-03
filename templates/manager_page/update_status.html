@@ -1,0 +1,60 @@
+{% extends "manager_page/manager.html" %}
+{% load crispy_forms_tags %}
+
+{% block manager_page %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <a href="{% url 'manager_page' %}" class="btn btn-outline-secondary btn-sm mb-4">
+            <i class="fa fa-arrow-left me-1"></i> Back to Dashboard
+        </a>
+        <div class="bg-dark rounded p-4">
+            <h5 class="text-white mb-1"><i class="fa fa-arrow-up me-2 text-warning"></i>Update Work Status</h5>
+            <p class="text-muted small mb-4">Work Order #{{ work.pk }}</p>
+
+            <!-- Work summary -->
+            <div class="card bg-secondary mb-4">
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Customer</small>
+                            <strong class="text-white">{{ work.customer_booking_id.user.Name|default:"—" }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Vehicle</small>
+                            <strong class="text-white">{{ work.customer_booking_id.car_name|default:"—" }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Service</small>
+                            <strong class="text-info">{{ work.get_service_type_display|default:"—" }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Current Status</small>
+                            <span class="badge
+                                {% if work.work_status == 'accepted' %}bg-info
+                                {% elif work.work_status == 'in_progress' %}bg-warning text-dark
+                                {% endif %}">
+                                {{ work.get_work_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <div class="alert alert-info small mt-3">
+                    <i class="fa fa-info-circle me-2"></i>
+                    When you mark a job as <strong>Completed</strong>, the customer will be notified to proceed with payment.
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-warning text-dark fw-bold">
+                        <i class="fa fa-save me-2"></i>Update Status
+                    </button>
+                    <a href="{% url 'manager_page' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock manager_page %}

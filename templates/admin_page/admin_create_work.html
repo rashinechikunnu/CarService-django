@@ -1,0 +1,50 @@
+{% extends "admin_page/admin.html" %}
+{% load crispy_forms_tags %}
+
+{% block manager_list %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="bg-dark rounded p-4">
+            <h5 class="text-white mb-1"><i class="fa fa-user-plus me-2 text-primary"></i>Assign Seller to Booking</h5>
+            <p class="text-muted small mb-4">Fill in the service details and assign a seller for this booking.</p>
+
+            <!-- Booking Info Card -->
+            <div class="card bg-secondary mb-4">
+                <div class="card-body">
+                    <h6 class="text-info mb-3"><i class="fa fa-info-circle me-2"></i>Booking Details</h6>
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Customer</small>
+                            <strong class="text-white">{{ booking.user.Name }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Vehicle</small>
+                            <strong class="text-white">{{ booking.car_name }} — {{ booking.number_plate }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Date</small>
+                            <strong class="text-white">{{ booking.schedule.date }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Time Slot</small>
+                            <strong class="text-white">{{ booking.schedule.starting_time }} – {{ booking.schedule.ending_time }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assignment Form -->
+            <form method="post">
+                {% csrf_token %}
+                {{ work|crispy }}
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-check me-2"></i>Assign Seller & Create Work Order
+                    </button>
+                    <a href="{% url 'apporved_customers' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock manager_list %}

@@ -1,0 +1,144 @@
+{% extends "customer_page/customer.html" %}
+{% block feedback %}
+
+<h5 class="text-white mb-4"><i class="fa fa-wrench me-2 text-info"></i>My Work Status</h5>
+
+{% for sw in status_work %}
+<div class="card bg-dark mb-4 rounded border-0" style="border-left: 4px solid
+    {% if sw.work_status == 'completed' %}#28a745
+    {% elif sw.work_status == 'rejected' %}#dc3545
+    {% elif sw.work_status == 'in_progress' %}#fd7e14
+    {% elif sw.work_status == 'accepted' %}#17a2b8
+    {% else %}#6c757d{% endif %} !important;">
+    <div class="card-body p-4">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+            <div>
+                <h6 class="text-white mb-1">Work Order #{{ sw.pk }}</h6>
+                <div class="text-muted small">
+                    <i class="fa fa-car me-1"></i>{{ sw.customer_booking_id.car_name|default:"—" }}
+                    &nbsp;|&nbsp;
+                    <i class="fa fa-id-card me-1"></i>{{ sw.customer_booking_id.number_plate|default:"—" }}
+                    &nbsp;|&nbsp;
+                    <i class="fa fa-user-tie me-1"></i>{{ sw.Name_manager.Name }}
+                </div>
+            </div>
+            <span class="badge fs-6 px-3 py-2
+                {% if sw.work_status == 'assigned' %}bg-secondary
+                {% elif sw.work_status == 'accepted' %}bg-info
+                {% elif sw.work_status == 'in_progress' %}bg-warning text-dark
+                {% elif sw.work_status == 'completed' %}bg-success
+                {% else %}bg-danger{% endif %}">
+                {{ sw.get_work_status_display }}
+            </span>
+        </div>
+
+        {% if sw.work_status != 'rejected' %}
+        <!-- ── Progress Timeline ──────────────────────────── -->
+        <div class="position-relative mb-4 mt-3">
+            <!-- Track line -->
+            <div class="position-absolute" style="top:18px;left:0;right:0;height:3px;background:#343a40;z-index:0;"></div>
+
+            {% with stage=stage_map|default:'' %}
+            <div class="d-flex justify-content-between position-relative" style="z-index:1;">
+
+                {% comment %} Stage 1: Assigned {% endcomment %}
+                <div class="text-center" style="width:22%">
+                    <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-2"
+                         style="width:38px;height:38px;background:{% if sw.work_status == 'assigned' or sw.work_status == 'accepted' or sw.work_status == 'in_progress' or sw.work_status == 'completed' %}#17a2b8{% else %}#343a40{% endif %};">
+                        <i class="fa fa-inbox text-white" style="font-size:.85rem;"></i>
+                    </div>
+                    <small class="text-white" style="font-size:.72rem;">Assigned</small>
+                </div>
+
+                {% comment %} Stage 2: Accepted {% endcomment %}
+                <div class="text-center" style="width:22%">
+                    <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-2"
+                         style="width:38px;height:38px;background:{% if sw.work_status == 'accepted' or sw.work_status == 'in_progress' or sw.work_status == 'completed' %}#17a2b8{% else %}#343a40{% endif %};">
+                        <i class="fa fa-check text-white" style="font-size:.85rem;"></i>
+                    </div>
+                    <small class="text-white" style="font-size:.72rem;">Accepted</small>
+                    {% if sw.accepted_at %}<br><span class="text-muted" style="font-size:.65rem;">{{ sw.accepted_at|date:"d M" }}</span>{% endif %}
+                </div>
+
+                {% comment %} Stage 3: In Progress {% endcomment %}
+                <div class="text-center" style="width:22%">
+                    <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-2"
+                         style="width:38px;height:38px;background:{% if sw.work_status == 'in_progress' or sw.work_status == 'completed' %}#fd7e14{% else %}#343a40{% endif %};">
+                        <i class="fa fa-spinner text-white" style="font-size:.85rem;"></i>
+                    </div>
+                    <small class="text-white" style="font-size:.72rem;">In Progress</small>
+                </div>
+
+                {% comment %} Stage 4: Completed {% endcomment %}
+                <div class="text-center" style="width:22%">
+                    <div class="mx-auto rounded-circle d-flex align-items-center justify-content-center mb-2"
+                         style="width:38px;height:38px;background:{% if sw.work_status == 'completed' %}#28a745{% else %}#343a40{% endif %};">
+                        <i class="fa fa-flag-checkered text-white" style="font-size:.85rem;"></i>
+                    </div>
+                    <small class="text-white" style="font-size:.72rem;">Completed</small>
+                    {% if sw.completed_at %}<br><span class="text-muted" style="font-size:.65rem;">{{ sw.completed_at|date:"d M" }}</span>{% endif %}
+                </div>
+            </div>
+            {% endwith %}
+        </div>
+        {% endif %}
+
+        <!-- Service & Cost Info -->
+        <div class="row g-2 mt-1">
+            {% if sw.get_service_type_display %}
+            <div class="col-sm-6">
+                <small class="text-muted d-block">Service Type</small>
+                <strong class="text-info">{{ sw.get_service_type_display }}</strong>
+            </div>
+            {% endif %}
+            {% if sw.complaint_description %}
+            <div class="col-sm-6">
+                <small class="text-muted d-block">Issue</small>
+                <span class="text-white small">{{ sw.complaint_description }}</span>
+            </div>
+            {% endif %}
+            {% if sw.estimate_cost %}
+            <div class="col-sm-6">
+                <small class="text-muted d-block">Estimated Cost</small>
+                <strong class="text-success">₹{{ sw.estimate_cost }}</strong>
+            </div>
+            {% endif %}
+            {% if sw.work_status == 'rejected' and sw.rejection_reason %}
+            <div class="col-12">
+                <div class="alert alert-danger py-2 mb-0 mt-2">
+                    <small><strong>Rejection Reason:</strong> {{ sw.rejection_reason }}</small>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Payment Section -->
+        {% if sw.work_status == 'completed' %}
+        <div class="mt-3 pt-3" style="border-top:1px solid #343a40;">
+            {% if sw.payment_status == 'unpaid' %}
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="text-warning"><i class="fa fa-exclamation-circle me-2"></i>Payment Pending</span>
+                <a href="{% url 'payments' sw.pk %}" class="btn btn-success btn-sm">
+                    <i class="fa fa-credit-card me-2"></i>Pay Now — ₹{{ sw.estimate_cost|default:"—" }}
+                </a>
+            </div>
+            {% else %}
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa fa-check-circle text-success"></i>
+                <span class="text-success">Payment Completed</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<div class="text-center py-5">
+    <i class="fa fa-wrench text-muted" style="font-size:4rem;opacity:.3"></i>
+    <p class="text-muted mt-3">No work orders found for your bookings.<br>
+    Please <a href="{% url 'view_schedule' %}" class="text-primary">book a service</a> first.</p>
+</div>
+{% endfor %}
+
+{% endblock feedback %}

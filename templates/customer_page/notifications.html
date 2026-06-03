@@ -1,0 +1,28 @@
+{% extends "customer_page/customer.html" %}
+{% block feedback %}
+<h5 class="text-white mb-4"><i class="fa fa-bell me-2 text-warning"></i>My Notifications</h5>
+{% for n in notifications %}
+<div class="d-flex align-items-start mb-3 p-3 rounded {% if not n.is_read %}bg-dark{% else %}bg-secondary opacity-75{% endif %}">
+    <div class="me-3 mt-1">
+        {% if n.notification_type == 'payment_due' %}
+            <i class="fa fa-dollar-sign text-warning fs-5"></i>
+        {% elif n.notification_type == 'booking_approved' %}
+            <i class="fa fa-check-circle text-success fs-5"></i>
+        {% elif n.notification_type == 'booking_rejected' %}
+            <i class="fa fa-times-circle text-danger fs-5"></i>
+        {% elif n.notification_type == 'work_rejected' %}
+            <i class="fa fa-exclamation-circle text-danger fs-5"></i>
+        {% else %}
+            <i class="fa fa-info-circle text-info fs-5"></i>
+        {% endif %}
+    </div>
+    <div class="flex-grow-1 text-start">
+        <p class="text-white mb-1">{{ n.message }}</p>
+        <small class="text-muted">{{ n.created_at|date:"d M Y, H:i" }}</small>
+    </div>
+    {% if not n.is_read %}<span class="badge bg-primary align-self-center">New</span>{% endif %}
+</div>
+{% empty %}
+<div class="text-center py-4 text-muted">No notifications yet.</div>
+{% endfor %}
+{% endblock feedback %}
